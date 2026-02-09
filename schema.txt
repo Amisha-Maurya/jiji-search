@@ -1,0 +1,39 @@
+create table public.resources (
+  id uuid not null default gen_random_uuid (),
+  title text not null,
+  topic text not null,
+  type text not null,
+  file_url text not null,
+  created_at timestamp with time zone null default now(),
+  constraint resources_pkey primary key (id),
+  constraint resources_type_check check ((type = any (array['ppt'::text, 'video'::text])))
+) TABLESPACE pg_default;
+
+
+create table public.queries (
+  id uuid not null default gen_random_uuid (),
+  user_id uuid null,
+  query_text text not null,
+  created_at timestamp with time zone null default now(),
+  constraint queries_pkey primary key (id),
+  constraint queries_user_id_fkey foreign KEY (user_id) references auth.users (id)
+) TABLESPACE pg_default;
+
+
+create table public.profiles (
+  id uuid not null,
+  email text null,
+  created_at timestamp with time zone null default now(),
+  constraint profiles_pkey primary key (id),
+  constraint profiles_id_fkey foreign KEY (id) references auth.users (id)
+) TABLESPACE pg_default;
+
+
+create table public.answers (
+  id uuid not null default gen_random_uuid (),
+  topic text not null,
+  answer text not null,
+  created_at timestamp with time zone null default now(),
+  constraint answers_pkey primary key (id),
+  constraint answers_topic_key unique (topic)
+) TABLESPACE pg_default;
